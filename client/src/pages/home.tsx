@@ -10,25 +10,6 @@ import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { HomeFreeMembership } from "@/components/HomeFreeMembership";
-import { PRIZE_POOL_NOTICE, OPTIONAL_SPORTS_NOTICE } from "@shared/prizePoolRules";
-
-function AnnouncementBar() {
-  const announcements = [
-    PRIZE_POOL_NOTICE,
-    OPTIONAL_SPORTS_NOTICE,
-  ];
-  if (!announcements.length) return null;
-  return (
-    <div className="w-full bg-primary/10 border-b border-primary/30 px-4 py-2 space-y-1" data-testid="notice-cwbs-rule">
-      {announcements.map((text, i) => (
-        <div key={i} className="flex items-start justify-center gap-1.5">
-          <span className="text-primary font-bold text-[11px] shrink-0 mt-0.5">*</span>
-          <p className="text-[11px] text-primary/90 text-center leading-tight whitespace-pre-line">{text}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function LiveViewsCounter() {
   const [displayCount, setDisplayCount] = useState<number | null>(null);
@@ -272,7 +253,6 @@ export default function Home() {
           </Link>
         </div>
       )}
-      <AnnouncementBar />
       <Hero />
       <LiveMemberFeed />
 

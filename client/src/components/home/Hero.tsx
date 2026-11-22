@@ -3,25 +3,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Trophy, Target, Users, DollarSign, LogIn } from "lucide-react";
 import heroBg from "@assets/generated_images/futuristic_sports_data_background.png";
 import { Link } from "wouter";
-import { PRIZE_POOL_NOTICE } from "@shared/prizePoolRules";
-
-function HeroAnnouncements() {
-  const announcements = [
-    PRIZE_POOL_NOTICE,
-    "All other sports are optional Skill Play. They count toward rankings, not Prize Pool qualification.",
-  ];
-  if (!announcements.length) return null;
-  return (
-    <div className="w-full bg-primary/10 border border-primary/30 rounded-lg px-4 py-3 mb-4 text-left space-y-1.5">
-      {announcements.map((text, i) => (
-        <div key={i} className="flex items-start gap-2">
-          <span className="text-primary font-bold text-sm shrink-0 mt-0.5">*</span>
-          <p className="text-sm text-primary/90 leading-snug whitespace-pre-line">{text}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function Hero() {
   return (
@@ -46,7 +27,6 @@ export function Hero() {
             <span className="inline-block py-1 px-3 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4 border border-primary/20 backdrop-blur-sm">
               The #1 Sports Prediction Platform
             </span>
-            <HeroAnnouncements />
             <h1 className="text-5xl md:text-7xl font-display font-bold leading-tight mb-6">
               Predict. Compete. <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-300">Win. Earn.</span>

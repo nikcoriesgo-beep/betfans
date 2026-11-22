@@ -21,7 +21,6 @@ export function PrizePoolQualRule({ compact = false, className }: Props) {
             <span className="font-black text-yellow-300">Prize Pool Rule: </span>
             You must pick <strong className="text-yellow-200">{required}</strong> scheduled that Pacific day to qualify for payouts. {optional} are optional Skill Play and ranking picks.
             {!nhlRequired && " NHL becomes required September 29, 2026 (Pacific Time)."}
-            <span className="block mt-2">{PRIZE_POOL_NOTICE}</span>
           </p>
         </div>
       </div>
@@ -52,7 +51,6 @@ export function PrizePoolQualRule({ compact = false, className }: Props) {
             </li>
           </ul>
           {!nhlRequired && <p className="text-xs text-yellow-200">NHL becomes required September 29, 2026 (Pacific Time).</p>}
-          <p className="text-xs text-yellow-200">{PRIZE_POOL_NOTICE}</p>
         </div>
       </div>
     </div>

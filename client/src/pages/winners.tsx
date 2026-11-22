@@ -774,7 +774,7 @@ export default function Winners() {
             </div>
             <div className="mt-4 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/25">
               <p className="text-xs text-yellow-300 leading-relaxed">
-                <strong className="text-yellow-200">Qualification Rule:</strong> {PRIZE_POOL_NOTICE} {OPTIONAL_SPORTS_NOTICE} Missing a required game disqualifies you from that day's pool.
+                <strong className="text-yellow-200">Qualification Rule:</strong> Pick every required game to qualify for the daily Prize Pool.
               </p>
             </div>
             <div className="mt-3 p-3 rounded-lg bg-white/5 border border-white/5">
