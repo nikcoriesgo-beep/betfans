@@ -143,6 +143,7 @@ function ThreadDetail({ threadId, onBack }: { threadId: number; onBack: () => vo
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/threads", threadId, "replies"] });
       queryClient.invalidateQueries({ queryKey: ["/api/threads/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/threads/profile"] });
       setReplyContent("");
     },
     onError: () => toast({ title: "Failed to post reply", variant: "destructive" }),
@@ -517,7 +518,7 @@ export default function Profile() {
   const viewUserId = params.get("user");
   const isOwnProfile = !viewUserId || (isAuthenticated && viewUserId === user?.id);
 
-  const { data: viewedUser } = useQuery<any>({
+  const { data: viewedUser, isLoading: loadingMember } = useQuery<any>({
     queryKey: ["/api/users", viewUserId, "profile"],
     queryFn: async () => { const res = await fetch(`/api/users/${viewUserId}/profile`); if (!res.ok) return null; return res.json(); },
     enabled: !!viewUserId && !isOwnProfile,
@@ -638,15 +639,21 @@ export default function Profile() {
     return <div className="min-h-screen bg-background flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   }
 
-  if (!isOwnProfile && !viewedUser) {
+  if (!isOwnProfile && loadingMember) {
     return <div className="min-h-screen bg-background flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  }
+  if (!isOwnProfile && !viewedUser) {
+    return <main className="min-h-screen grid place-content-center text-center gap-4">
+      <p>This player’s profile is unavailable.</p>
+      <a className="text-primary underline" href="/winners">Back to Winners</a>
+    </main>;
   }
 
   const displayName = profileUser ? `${profileUser.firstName || ""} ${profileUser.lastName || ""}`.trim() || "Member" : "Member";
   const mlbStat = sportStats?.bySport?.find((s: any) => s.league === "MLB");
   const mlbWinRate = mlbStat && mlbStat.total > 0 ? mlbStat.winRate.toFixed(1) : "0.0";
   const tier = profileUser?.membershipTier || "rookie";
-  const tierLabel = tier === "legend" ? "LEGEND" : tier === "free_play" ? "FREE PLAY" : "MEMBER";
+  const tierLabel = tier === "legend" ? "LEGEND" : tier === "free_play" || tier === "free" ? "FREE PLAY" : "MEMBER";
 
   const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
@@ -729,6 +736,12 @@ export default function Profile() {
                   )}
                 </div>
               </div>
+              {!isOwnProfile && (
+                <nav aria-label="Player profile" className="flex flex-wrap gap-3">
+                  <Button asChild size="sm"><a href="#player-stats"><Trophy size={15} /> Stats</a></Button>
+                  <Button asChild size="sm" variant="outline"><a href="#player-threads"><MessageSquare size={15} /> Threads</a></Button>
+                </nav>
+              )}
               {isOwnProfile && (
                 <div className="flex flex-wrap gap-3">
                   <ChangePasswordDialog />
@@ -774,8 +787,8 @@ export default function Profile() {
 
         {profileUserId && <MemberChampions userId={profileUserId} />}
         {tier === "free_play" && <p className="text-sm text-muted-foreground mb-8">Free Play includes daily picks and Master Championships, not Prize Pool entries, payouts, or referral cash rewards. <a href="/membership" className="text-primary hover:underline">Compare memberships</a></p>}
-        {sportStats && (sportStats.overall?.total > 0 || sportStats.bySport?.length > 0) && (
-          <div className="mb-10">
+        {sportStats && (sportStats.overall?.total > 0 || sportStats.bySport?.length > 0) ? (
+          <div id="player-stats" className="mb-10 scroll-mt-36">
             <div className="flex items-center gap-2 mb-4">
               <Trophy size={18} className="text-primary" />
               <h2 className="text-lg font-display font-bold">Pick Score Breakdown</h2>
@@ -841,6 +854,8 @@ export default function Profile() {
               </div>
             )}
           </div>
+        ) : !isOwnProfile && (
+          <p id="player-stats" className="mb-8 scroll-mt-36 text-muted-foreground">{sportStats ? "No graded picks yet." : "Loading stats…"}</p>
         )}
 
         {isOwnProfile ? (
@@ -1046,14 +1061,14 @@ export default function Profile() {
           </Tabs>
         ) : (
           <div className="space-y-8">
-            <MemberDailyPicks targetUserId={profileUserId!} profileName={displayName} />
-            <div className="space-y-6">
+            <div id="player-threads" className="space-y-6 scroll-mt-36">
               <div className="flex items-center gap-3">
                 <MessageSquare size={20} className="text-primary" />
                 <h2 className="text-xl font-display font-bold">{displayName}'s Wall</h2>
               </div>
-              <ProfileThreads userId={profileUserId!} isOwn={false} profileName={displayName} />
+              <ProfileThreads key={profileUserId} userId={profileUserId!} isOwn={false} profileName={displayName} />
             </div>
+            <MemberDailyPicks targetUserId={profileUserId!} profileName={displayName} />
           </div>
         )}
       </div>

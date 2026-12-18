@@ -45,6 +45,17 @@ function TierBadge({ tier }: { tier: string | null }) {
   return <Badge className="bg-purple-600/20 text-purple-400 border-purple-500/30 text-[10px] gap-0.5 px-1.5 py-0"><Crown size={10} /> Legend</Badge>;
 }
 
+function PlayerProfileLink({ userId, name }: { userId: string; name: string }) {
+  if (!userId) return null;
+  return (
+    <a href={`/profile?user=${encodeURIComponent(userId)}`}
+      aria-label={`View ${name}'s profile, stats and threads`}
+      className="relative z-10 flex w-fit min-h-7 items-center gap-1 text-xs font-semibold text-primary underline underline-offset-4 hover:text-white focus-visible:ring-2 focus-visible:ring-primary">
+      View profile <ArrowUpRight size={13} aria-hidden />
+    </a>
+  );
+}
+
 function WinnerCard({ entry, payout, accentClass }: { entry: any; payout: number; accentClass: string }) {
   const name = entry.name || "Member";
   const prizeRecord = prizePoolRecord(entry);
@@ -54,7 +65,7 @@ function WinnerCard({ entry, payout, accentClass }: { entry: any; payout: number
   const tier = entry.tier || entry.user?.membershipTier;
 
   return (
-    <Link href={`/winners/${entry.userId}`}>
+    <div className="relative">
       <Card className="bg-card/30 border-white/5 hover:border-white/10 transition-all cursor-pointer group hover:scale-[1.02]" data-testid={`card-winner-${entry.userId}`}>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
@@ -64,9 +75,10 @@ function WinnerCard({ entry, payout, accentClass }: { entry: any; payout: number
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="font-display font-bold truncate text-sm">{name}</span>
+                <Link href={`/winners/${entry.userId}`} className="font-display font-bold truncate text-sm after:absolute after:inset-0">{name}</Link>
                 <TierBadge tier={tier} />
               </div>
+              <PlayerProfileLink userId={entry.userId} name={name} />
               <div className="font-mono text-sm">
                 <span className="text-green-400">{wins}W</span>
                 <span className="text-muted-foreground/40 mx-1">-</span>
@@ -82,7 +94,7 @@ function WinnerCard({ entry, payout, accentClass }: { entry: any; payout: number
           </div>
         </CardContent>
       </Card>
-    </Link>
+    </div>
   );
 }
 
@@ -384,6 +396,7 @@ function DailyMemberScorecard() {
           <div className="flex-1 min-w-0">
             <div className="text-xs font-bold uppercase tracking-widest text-yellow-400/80 mb-0.5">Daily Prize Pool Winner</div>
             <div className="font-display font-black text-lg text-foreground leading-tight flex items-center gap-2">{winner.name}{isExpertAnalyst(winner.referralCode) && <ExpertBadge />}</div>
+            <PlayerProfileLink userId={winner.userId} name={winner.name} />
           </div>
           <div className="text-right shrink-0">
             <div className="font-mono text-2xl font-black tabular-nums">
@@ -405,9 +418,11 @@ function DailyMemberScorecard() {
           </div>
           <div className="flex flex-wrap gap-3">
             {tiedWinners.map((w: any) => (
-              <div key={w.userId} className="flex items-center gap-2">
-                <span className="font-display font-black text-base text-foreground">{w.name}</span>
-                {isExpertAnalyst(w.referralCode) && <ExpertBadge />}
+              <div key={w.userId} className="flex flex-wrap items-center gap-2">
+                <div>
+                  <div className="font-display font-black text-base text-foreground flex items-center gap-1">{w.name}{isExpertAnalyst(w.referralCode) && <ExpertBadge />}</div>
+                  <PlayerProfileLink userId={w.userId} name={w.name} />
+                </div>
                 <span className="font-mono text-sm tabular-nums">
                   <span className="text-green-400">{prizePoolRecord(w).wins}</span>
                   <span className="text-white/30">-</span>
@@ -474,6 +489,7 @@ function DailyMemberScorecard() {
                             <span className="truncate">{m.name}</span>
                             {isExpertAnalyst(m.referralCode) && <ExpertBadge />}
                           </div>
+                          <PlayerProfileLink userId={m.userId} name={m.name} />
                           <TierBadge tier={m.tier} />
                           {isFreeMembership(m.tier) && <div className="mt-1 max-w-[180px] text-[10px] font-semibold text-amber-400">
                             Not qualified for Prize Pool
@@ -650,6 +666,7 @@ function PayoutHistory() {
                     {isExpertAnalyst(p.user?.referralCode) && <ExpertBadge />}
                     <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">{p.period}</Badge>
                   </div>
+                  <PlayerProfileLink userId={p.userId} name={name} />
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-muted-foreground capitalize">{p.period} · {p.periodLabel}</span>
                     {p.wins != null && (

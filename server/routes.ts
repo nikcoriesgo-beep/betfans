@@ -2057,12 +2057,21 @@ export async function registerRoutes(
     }
   });
 
+  type Player = typeof users.$inferSelect;
+  function playerSummary({ id, firstName, lastName, profileImageUrl, membershipTier }: Player) {
+    return { id, firstName, lastName, profileImageUrl, membershipTier };
+  }
+
+  function publicPost<T extends { user: Player | null }>({ user, ...post }: T) {
+    return { ...post, user: user && playerSummary(user) };
+  }
+
   app.get("/api/users/:userId/profile", async (req, res) => {
     try {
       const user = await storage.getUser(req.params.userId);
       if (!user) return res.status(404).json({ message: "User not found" });
-      const { email, stripeCustomerId, stripeSubscriptionId, walletBalance, phone, smsConsent, smsConsentDate, ...publicProfile } = user;
-      res.json(publicProfile);
+      const { createdAt, city, state, referralCode } = user;
+      res.json({ ...playerSummary(user), createdAt, city, state, referralCode });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch profile" });
     }
@@ -2092,7 +2101,7 @@ export async function registerRoutes(
     try {
       const category = req.query.category as string | undefined;
       const threads = await storage.getThreads(category);
-      res.json(threads);
+      res.json(threads.map(publicPost));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch threads" });
     }
@@ -2101,7 +2110,7 @@ export async function registerRoutes(
   app.get("/api/threads/user/:userId", async (req, res) => {
     try {
       const threads = await storage.getThreadsByUser(req.params.userId);
-      res.json(threads);
+      res.json(threads.map(publicPost));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch user threads" });
     }
@@ -2110,7 +2119,7 @@ export async function registerRoutes(
   app.get("/api/threads/profile/:profileUserId", async (req, res) => {
     try {
       const threads = await storage.getThreadsByProfile(req.params.profileUserId);
-      res.json(threads);
+      res.json(threads.map(publicPost));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch profile threads" });
     }
@@ -2120,7 +2129,7 @@ export async function registerRoutes(
     try {
       const thread = await storage.getThread(parseInt(req.params.id));
       if (!thread) return res.status(404).json({ message: "Thread not found" });
-      res.json(thread);
+      res.json(publicPost(thread));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch thread" });
     }
@@ -2140,7 +2149,7 @@ export async function registerRoutes(
   app.get("/api/threads/:id/replies", async (req, res) => {
     try {
       const replies = await storage.getThreadReplies(parseInt(req.params.id));
-      res.json(replies);
+      res.json(replies.map(publicPost));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch replies" });
     }
