@@ -70,6 +70,7 @@ export default function Membership() {
   useEffect(() => {
     const savedCode = localStorage.getItem("betfans_affiliate_code");
     const urlParams = new URLSearchParams(window.location.search);
+    if (window.location.hash === "#legend") document.getElementById("legend")?.scrollIntoView();
     const urlCode = urlParams.get("ref") || urlParams.get("code");
 
     setAffiliateCode(initialAffiliateCode(urlCode, savedCode));
@@ -462,7 +463,7 @@ export default function Membership() {
               </Button>
             </CardFooter>
           </Card>
-          <Card className="bg-gradient-to-b from-yellow-500/10 via-card/30 to-card/30 border-yellow-500/50 flex flex-col relative overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.2)]">
+          <Card id="legend" className="scroll-mt-36 bg-gradient-to-b from-yellow-500/10 via-card/30 to-card/30 border-yellow-500/50 flex flex-col relative overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.2)]">
             <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-yellow-500 via-yellow-400 to-yellow-500 text-black text-center py-1.5 text-xs font-bold uppercase tracking-widest">
               Paid Membership — $50/mo Per Legend Referral
             </div>
@@ -504,7 +505,14 @@ export default function Membership() {
                 ))}
               </ul>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col gap-3">
+              {window.location.hash === "#legend" && user?.membershipTier !== "legend" && user?.referralCode !== "NIKCOX" && (
+                <div className="flex items-start gap-2 text-sm">
+                  <input id="legend-terms" type="checkbox" className="mt-1 size-4 shrink-0 accent-primary"
+                    checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} />
+                  <label htmlFor="legend-terms">I agree to the <a href="/official-rules" target="_blank" rel="noopener noreferrer" className="text-primary underline">Official Rules</a> and Terms of Participation. I am 18+ and eligible in my jurisdiction.</label>
+                </div>
+              )}
               {user?.membershipTier === "legend" || (user as any)?.referralCode === "NIKCOX" ? (
                 <Button className="w-full bg-yellow-600/30 text-yellow-300 border border-yellow-500/30" disabled>Active Legend Member</Button>
               ) : (

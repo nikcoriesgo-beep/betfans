@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { profileEarnings } from "./profileEarnings";
 import { isPrizePoolExempt } from "@shared/prizePoolExemptions";
 import { createServer, type Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
@@ -2074,6 +2075,25 @@ export async function registerRoutes(
       res.json({ ...playerSummary(user), createdAt, city, state, referralCode });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch profile" });
+    }
+  });
+
+  app.get("/api/users/:userId/earnings", isAuthenticated, async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    try {
+      const id = req.params.userId;
+      const player = await storage.getUser(id);
+      if (!player) return res.status(404).json({ message: "Player not found" });
+      const [prizes, referrals] = await Promise.all([
+        storage.getUserPayouts(id), storage.getReferralStats(id),
+      ]);
+      const eligible = player.membershipTier === "legend" || player.referralCode === "NIKCOX";
+      res.json(profileEarnings(prizes, {
+        monthlyIncome: eligible ? referrals.monthlyIncome : 0,
+        instantBonus: referrals.instantBonus,
+      }));
+    } catch {
+      res.status(500).json({ message: "Unable to load player earnings" });
     }
   });
 

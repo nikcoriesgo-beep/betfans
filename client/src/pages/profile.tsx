@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/layout/Navbar";
+import { PlayerEarnings } from "@/components/PlayerEarnings";
 import { MemberChampions } from "@/pages/master-championships";
 import { AdBannerTop, AdBannerInline } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
@@ -622,18 +623,6 @@ export default function Profile() {
     enabled: isAuthenticated && isOwnProfile,
   });
 
-  const { data: referralStats } = useQuery<any>({
-    queryKey: ["/api/referral/stats"],
-    queryFn: async () => { const res = await fetch("/api/referral/stats", { credentials: "include" }); if (!res.ok) return { monthlyIncome: 0 }; return res.json(); },
-    enabled: isAuthenticated && isOwnProfile,
-  });
-
-  const { data: userPayouts = [] } = useQuery<any[]>({
-    queryKey: ["/api/payouts"],
-    queryFn: async () => { const res = await fetch("/api/payouts", { credentials: "include" }); if (!res.ok) return []; return res.json(); },
-    enabled: isAuthenticated && isOwnProfile,
-  });
-
 
   if (!viewUserId && (isLoading || (!user && !showSignInPrompt))) {
     return <div className="min-h-screen bg-background flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
@@ -657,13 +646,7 @@ export default function Profile() {
 
   const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-  const _now = new Date();
-  const monthlyPrize = userPayouts
-    .filter((p: any) => p.status !== "reversed" && new Date(p.createdAt).getFullYear() === _now.getFullYear() && new Date(p.createdAt).getMonth() === _now.getMonth())
-    .reduce((sum: number, p: any) => sum + parseFloat(p.amount || 0), 0);
-  const ytdPrize = userPayouts
-    .filter((p: any) => p.status !== "reversed" && new Date(p.createdAt).getFullYear() === _now.getFullYear())
-    .reduce((sum: number, p: any) => sum + parseFloat(p.amount || 0), 0);
+  const canUpgrade = !!user && user.membershipTier !== "legend" && user.referralCode !== "NIKCOX";
 
   if (showSignInPrompt) {
     return (
@@ -714,7 +697,7 @@ export default function Profile() {
             </Badge>
           </div>
 
-          <div className="flex-1 space-y-4">
+          <div className="w-full min-w-0 flex-1 space-y-4">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
                 <h1 className="text-4xl font-display font-bold mb-2" data-testid="text-profile-name">{displayName}</h1>
@@ -758,29 +741,9 @@ export default function Profile() {
               )}
             </div>
 
-            {isOwnProfile && (
-              <div className="grid grid-cols-2 gap-4 pt-4">
-                <div className="p-4 rounded-xl bg-card/30 border border-border">
-                  <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">MLB Win Rate</div>
-                  <div className="text-2xl font-bold font-mono text-primary" data-testid="text-win-rate">{mlbWinRate}%</div>
-                  {mlbStat && <div className="text-[10px] text-muted-foreground mt-0.5">{mlbStat.wins}W – {mlbStat.losses}L</div>}
-                </div>
-                {tier !== "free_play" && <div className="p-4 rounded-xl bg-card/30 border border-border">
-                  <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">Monthly Residual Income</div>
-                  <div className="text-2xl font-bold font-mono text-green-400" data-testid="text-monthly-residual">${(referralStats?.monthlyIncome || 0).toLocaleString()}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">per month from referrals</div>
-                </div>}
-                {tier !== "free_play" && <div className="p-4 rounded-xl bg-card/30 border border-border">
-                  <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">Monthly Prize Winnings</div>
-                  <div className="text-2xl font-bold font-mono text-green-400" data-testid="text-monthly-prize">${monthlyPrize.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">this month</div>
-                </div>}
-                {tier !== "free_play" && <div className="p-4 rounded-xl bg-card/30 border border-border">
-                  <div className="text-muted-foreground text-xs uppercase tracking-wider mb-1">YTD Prize Winnings</div>
-                  <div className="text-2xl font-bold font-mono text-green-400" data-testid="text-ytd-prize">${ytdPrize.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{_now.getFullYear()} total</div>
-                </div>}
-              </div>
+            {user && profileUserId && (
+              <PlayerEarnings viewerId={user.id} playerId={profileUserId} canUpgrade={canUpgrade}
+                mlbRate={mlbWinRate} mlbRecord={mlbStat ? `${mlbStat.wins}W – ${mlbStat.losses}L` : undefined} />
             )}
           </div>
         </div>
@@ -1053,7 +1016,7 @@ export default function Profile() {
                       <Button variant="outline" className="border-white/10 hover:bg-white/5" data-testid="button-manage-membership">Manage PayPal Subscription</Button>
                     </a>
                   ) : (
-                    <Button className="bg-primary text-primary-foreground" onClick={() => navigate("/membership")} data-testid="button-upgrade">{tier === "free_play" ? "Compare paid memberships" : "Choose a membership"}</Button>
+                    <Button asChild data-testid="button-upgrade"><a href="/membership#legend">Upgrade to Legend — $99/mo</a></Button>
                   )}
                 </CardContent>
               </Card>
